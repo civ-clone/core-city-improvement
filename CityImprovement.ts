@@ -10,6 +10,7 @@ import {
 import City from '@civ-clone/core-city/City';
 import Player from '@civ-clone/core-player/Player';
 import Created, { ICreatedRegistry } from './Rules/Created';
+import Destroyed, { IDestroyedRegistry } from './Rules/Destroyed';
 import { IDataObject } from '@civ-clone/core-data-object/DataObject';
 
 export interface ICityImprovement extends IDataObject {
@@ -21,7 +22,7 @@ export class CityImprovement extends Buildable implements ICityImprovement {
   static readonly transient = ['_ruleRegistry'];
   private _city: City;
   private _destroyed: boolean = false;
-  private _ruleRegistry: ICreatedRegistry;
+  private _ruleRegistry: ICreatedRegistry & IDestroyedRegistry;
 
   constructor(city: City, ruleRegistry: RuleRegistry = ruleRegistryInstance) {
     super();
@@ -45,8 +46,15 @@ export class CityImprovement extends Buildable implements ICityImprovement {
     return this._city;
   }
 
+  // Processes `Destroyed` the first time only: an improvement already destroyed is not destroyed again.
   destroy(): void {
+    if (this._destroyed) {
+      return;
+    }
+
     this._destroyed = true;
+
+    this._ruleRegistry.process(Destroyed, this);
   }
 
   destroyed() {
