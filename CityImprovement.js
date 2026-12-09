@@ -4,6 +4,7 @@ exports.CityImprovement = void 0;
 const Buildable_1 = require("@civ-clone/core-city-build/Buildable");
 const RuleRegistry_1 = require("@civ-clone/core-rule/RuleRegistry");
 const Created_1 = require("./Rules/Created");
+const Destroyed_1 = require("./Rules/Destroyed");
 class CityImprovement extends Buildable_1.Buildable {
     constructor(city, ruleRegistry = RuleRegistry_1.instance) {
         super();
@@ -19,8 +20,13 @@ class CityImprovement extends Buildable_1.Buildable {
     city() {
         return this._city;
     }
+    // Processes `Destroyed` the first time only: an improvement already destroyed is not destroyed again.
     destroy() {
+        if (this._destroyed) {
+            return;
+        }
         this._destroyed = true;
+        this._ruleRegistry.process(Destroyed_1.default, this);
     }
     destroyed() {
         return this._destroyed;
